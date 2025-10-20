@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>InmoCasa — Encuentra tu próximo hogar</title>
+<meta content="Portal inmobiliario moderno. Busca, filtra y contacta por propiedades residenciales y comerciales." name="description"/>
+<link href="data:;base64,iVBORw0KGgo=" rel="icon"/>
+<style>
+    /* Reset muy ligero */
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --accent:#0ea5a4; /* teal */
+      --muted:#6b7280;
+      --bg:#f8fafc;
+      --card:#ffffff;
+      --radius:12px;
+      --shadow: 0 6px 18px rgba(15,23,42,0.08);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    body{background:var(--bg);color:#0f172a;line-height:1.45;padding:28px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{height:52px;width:52px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#06b6d4);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    h1{font-size:18px}
+    nav a{margin-left:14px;color:var(--muted);text-decoration:none}
+
+    /* Hero */
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:20px;margin-bottom:26px}
+    .hero-card{background:linear-gradient(180deg, rgba(255,255,255,0.7), rgba(255,255,255,0.9));padding:26px;border-radius:var(--radius);box-shadow:var(--shadow)}
+    .search{display:flex;gap:10px;margin-top:12px}
+    .search input, .search select{flex:1;padding:12px;border:1px solid #e6e9ef;border-radius:10px}
+    .btn{background:var(--accent);color:white;padding:12px 16px;border-radius:10px;border:none;cursor:pointer}
+
+    /* Sidebar quick contact */
+    .contact-card{background:var(--card);padding:18px;border-radius:var(--radius);box-shadow:var(--shadow)}
+    .agent{display:flex;gap:14px;align-items:center}
+    .avatar{height:64px;width:64px;border-radius:12px;background:linear-gradient(180deg,#06b6d4,#0ea5a4);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    .muted{color:var(--muted);font-size:14px}
+
+    /* Filters & listings */
+    .controls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+    .chip{padding:8px 12px;border-radius:999px;background:white;border:1px solid #e8eef3;cursor:pointer}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+    .card{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+    .card img{width:100%;height:160px;object-fit:cover}
+    .card-body{padding:12px;display:flex;flex-direction:column;gap:8px}
+    .price{font-weight:700}
+    .meta{font-size:13px;color:var(--muted)}
+    .badges{display:flex;gap:8px}
+    .badge{background:#eef7f6;color:#065f61;padding:6px 8px;border-radius:8px;font-weight:600;font-size:12px}
+
+    /* Footer */
+    footer{margin-top:28px;color:var(--muted);font-size:14px;text-align:center}
+
+    /* Responsive */
+    @media (max-width:900px){
+      .hero{grid-template-columns:1fr}
+      .hero-card{order:2}
+    }
+  </style>
+</head>
+<body>
+<header>
+<div class="brand">
+<img alt="Logo de la empresa" src="b65093af-ab65-43d1-9a3f-38ff328e9379.jpg" style="height:52px;width:auto;border-radius:10px;"/>
+<div>
+<h1>InmoCasa</h1>
+<div class="muted">Compra · Venta · Alquiler</div>
+</div>
+</div>
+<nav>
+<a href="#">Propiedades</a>
+<a href="#">Agentes</a>
+<a href="#contact">Contacto</a>
+</nav>
+</header>
+<section class="hero">
+<div class="hero-card">
+<h2>Encuentra la propiedad perfecta</h2>
+<p class="muted">Busca por zona, precio, tipo y más — resultados en tiempo real.</p>
+<div class="search" role="search">
+<input id="q" placeholder="¿Qué estás buscando? ej: 2 dormitorios, departamento, oficina"/>
+<select id="type">
+<option value="">Tipo: Todos</option>
+<option value="departamento">Departamento</option>
+<option value="casa">Casa</option>
+</select>
+<button class="btn" id="searchBtn">Buscar</button>
+</div>
+<div class="controls" style="margin-top:14px">
+<div class="chip" onclick="quickFilter('alquiler')">Alquiler</div>
+<div class="chip" onclick="quickFilter('venta')">Venta</div>
+<div class="chip" onclick="quickFilter('construido')">Nuevo</div>
+</div>
+<div class="muted" id="resultsSummary">Mostrando <strong id="count">0</strong> propiedades</div>
+</div>
+<aside class="contact-card">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+<div>
+<h3>Contacto rápido</h3>
+<p class="muted">Habla con uno de nuestros agentes.</p>
+</div>
+</div>
+<div class="agent" style="margin-top:12px">
+<a href="https://wa.me/5493512303996" target="_blank" title="Contactar por WhatsApp"><img alt="WhatsApp" src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" style="height:64px;width:64px;border-radius:12px;"/></a>
+<div>
+<div style="font-weight:700">Valeria Díaz</div>
+<div class="muted">Asesora inmobiliaria · +54 9 351 230-3996</div>
+</div>
+</div>
+<form id="contactForm" style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+<input name="name" placeholder="Tu nombre" required="" style="padding:10px;border-radius:8px;border:1px solid #e6e9ef"/>
+<input name="phone" placeholder="Teléfono" style="padding:10px;border-radius:8px;border:1px solid #e6e9ef"/>
+<button class="btn">Enviar consulta</button>
+</form>
+</aside>
+</section>
+<section>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+<h2>Propiedades destacadas</h2>
+<div class="muted">Ordenar por: <select id="sort">
+<option value="newest">Más recientes</option>
+<option value="priceAsc">Precio ↑</option>
+<option value="priceDesc">Precio ↓</option>
+</select></div>
+</div>
+<div class="grid" id="listings">
+<!-- Las tarjetas se renderizan por JavaScript -->
+</div>
+</section>
+<footer id="contact" style="margin-top:20px">
+<div style="max-width:980px;margin:0 auto;padding:18px;background:transparent;border-radius:12px">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+<div>
+<strong>InmoCasa</strong>
+<div class="muted">Av. Principal 123 · Ciudad · Argentina</div>
+</div>
+<div class="muted">© InmoCasa — {Año}</div>
+</div>
+</div>
+</footer>
+<script>
+    // Datos de ejemplo — reemplaza con datos reales o una API
+    const DATA = [
+      {
+        id:1,title:'Casa en Villa Carlos Paz – Villa del Lago',type:'casa',price:245000,priceLabel:'U$S 245.000',beds:3,baths:3,area:'283 m² cubiertos · 700 m² terreno',img:'Imagen de WhatsApp 2025-10-18 a las 12.52.16_b3ec0ecb.jpg',tags:['venta','construido']},
+      {
+        id:2,title:'Duplex',type:'casa',price:95000,priceLabel:'U$S 90.000',beds:2,baths:2,area:'150 m²',img:'Imagen de WhatsApp 2025-10-18 a las 12.52.26_ed43699b.jpg',tags:['venta','construido']
+      },
+      {
+        id:3,title:'Semi-piso',type:'local',price:48000,priceLabel:'U$S 119.000',beds:3,baths:3,area:'115 m²',img:'Imagen de WhatsApp 2025-10-18 a las 12.52.52_108ac2f7.jpg',tags:['venta']
+      },
+      {
+        id:4,title:'Alpina',type:'local',price:650,priceLabel:'U$S 72.000',beds:3,baths:2,area:'35 m²',img:'Imagen de WhatsApp 2025-10-18 a las 12.53.13_59cc9673.jpg',tags:['alquiler']
+      },
+      {
+        id:5,title:'Lote en venta malagueño-las cañitas',type:'casa',price:130000,priceLabel:'U$S 75.000',beds:0,baths:0,area:'210 m²',img:'Imagen de WhatsApp 2025-10-11 a las 16.02.26_6e68e954.jpg',tags:['venta']
+      }
+    ];
+
+    const listingsEl = document.getElementById('listings');
+    const countEl = document.getElementById('count');
+
+    function render(list){
+      listingsEl.innerHTML='';
+      list.forEach(p=>{
+        const card = document.createElement('article');
+        card.className='card';
+        card.innerHTML = `
+          <img src="${p.img}" alt="${p.title}" loading="lazy">
+          <div class="card-body">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div style="font-weight:700">${p.title}</div>
+                <div class="muted">${p.type} • ${p.area}</div>
+              </div>
+              <div class="price">${p.priceLabel}</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+              <div class="meta">${p.beds} hab · ${p.baths} baños</div>
+              <div class="badges">${p.tags.map(t=>`<div class="badge">${t}</div>`).join('')}</div>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:8px">
+              <button class="chip" onclick="viewDetails(${p.id})">Ver detalles</button>
+              <button class="btn" style="padding:8px 12px" onclick="contactAgent(${p.id})">Contactar</button>
+            </div>
+          </div>
+        `;
+        listingsEl.appendChild(card);
+      });
+      countEl.textContent = list.length;
+    }
+
+    function filterByQuery(data,q,type){
+      q = (q||'').toLowerCase().trim();
+      return data.filter(p=>{
+        const matchesQ = !q || (p.title + ' ' + p.type + ' ' + (p.area||'')).toLowerCase().includes(q);
+        const matchesType = !type || p.type === type;
+        return matchesQ && matchesType;
+      });
+    }
+
+    document.getElementById('searchBtn').addEventListener('click',()=>{
+      doSearch();
+    });
+
+    document.getElementById('q').addEventListener('keydown',(e)=>{
+      if(e.key === 'Enter') doSearch();
+    });
+
+    document.getElementById('sort').addEventListener('change',(e)=>{
+      sortListings(e.target.value);
+    });
+
+    function doSearch(){
+      const q = document.getElementById('q').value;
+      const type = document.getElementById('type').value;
+      let results = filterByQuery(DATA,q,type);
+      render(results);
+    }
+
+    function sortListings(mode){
+      const q = document.getElementById('q').value;
+      const type = document.getElementById('type').value;
+      let results = filterByQuery(DATA,q,type);
+      if(mode === 'priceAsc') results.sort((a,b)=>a.price-b.price);
+      if(mode === 'priceDesc') results.sort((a,b)=>b.price-a.price);
+      if(mode === 'newest') results = results; // data de ejemplo
+      render(results);
+    }
+
+    function quickFilter(tag){
+      const filtered = DATA.filter(p=>p.tags.includes(tag));
+      render(filtered);
+    }
+
+    function viewDetails(id){
+      const p = DATA.find(x=>x.id===id);
+      alert(p.title + " — " + p.priceLabel + "\n\n" + p.area + " · " + p.beds + " hab · " + p.baths + " baños");
+    }
+
+    function contactAgent(id){
+      const p = DATA.find(x=>x.id===id);
+      const name = prompt('Tu nombre para que el agente te contacte:');
+      if(!name) return alert('Nombre requerido');
+      alert('Gracias '+name+" — un agente te contactará sobre: " + p.title);
+    }
+
+    // Contacto rápido (no envía realmente, ejemplo)
+    document.getElementById('contactForm').addEventListener('submit',function(e){
+      e.preventDefault();
+      alert('Consulta enviada. Gracias — nos comunicaremos pronto.');
+      this.reset();
+    });
+
+    // Mapa (placeholder)
+    function toggleMap(){
+      alert('Aquí podría mostrarse un mapa interactivo (Google Maps / Leaflet).');
+    }
+
+    // Inicializa
+    render(DATA);
+  </script>
+</body>
+</html>
